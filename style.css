@@ -94,6 +94,7 @@ textarea {
 }
 
 input, textarea, button {
+  box-sizing: border-box;
   font-family: inherit;
   font-size: 15px;
   padding: 8px 12px;

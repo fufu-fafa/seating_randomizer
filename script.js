@@ -63,16 +63,9 @@ function handleFile(event) {
         dataRows.forEach(r => csvRows.push([r[var1Index], r[var2Index]]));
         const csvString = csvRows.map(r => r.join(",")).join("\n");
 
-        // Output
-        if (csvString.length < 200) {
-          document.getElementById("user-input").style.display = "block";
-          document.getElementById("csvInput").style.display = "none";
-          document.getElementById("user-input").value = csvString;
-        } else {
-          document.getElementById("user-input").style.display = "none";
-          document.getElementById("csvInput").style.display = "block";
-          document.getElementById("csvInput").value = csvString;
-        }
+        document.getElementById("user-input").style.display = "none";
+        document.getElementById("csvInput").style.display = "block";
+        document.getElementById("csvInput").value = csvString;
         rerandomize();
       } else {
         document.getElementById("user-input").value = "format xlsx salah";
