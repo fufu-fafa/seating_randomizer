@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Seating Randomizer</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <h1>Seat Randomizer</h1>
+  <div class="top-controls">
+    <label class="file-upload">
+      <input type="file" id="upload" accept=".xlsx, .xls"/>
+      <span>Select Excel File</span>
+    </label>
+    <label class="switch">
+      <input type="checkbox" id="debugToggle">
+      <span class="slider"></span>
+      Show Debug
+    </label>
+  </div>
+  <div id="input-box">
+    <label for="user-input">CSV:</label>
+    <input id="user-input" type="text" placeholder="Type manually or import from Excel"/>
+    <textarea id="csvInput" style="display:none;">Nama, Kursi
+  p1-1,1
+  p1-2,1
+  p2-1,2
+  p2-2,2</textarea>
+  </div>
+  <div id="debug-section" style="display:none;">
+    <div id="table-container"></div>
+  </div>
+  <div class="controls">
+    <label>
+      Baris Maksimal:
+      <input id="maxRow" type="number" min="1" value="3"/>
+    </label>
+    <button onclick="rerandomize()">Re-randomize Kursi</button>
+  </div>
+  <div class="grid" id="cardGrid"></div>
+  <script src="script.js"></script>
+</body>
+</html>
