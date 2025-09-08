@@ -45,6 +45,26 @@ function processRows(rows) {
     solo[var2Index] = maxKursi;
   }
 
+  const groups = {};
+  dataRows.forEach(r => {
+    const kursi = r[var2Index];
+    if (!groups[kursi]) groups[kursi] = [];
+    groups[kursi].push(r);
+  });
+
+  const groupArr = Object.values(groups);
+
+  for (let i = groupArr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [groupArr[i], groupArr[j]] = [groupArr[j], groupArr[i]];
+  }
+
+  let newKursi = 1;
+  groupArr.forEach(group => {
+    group.forEach(r => r[var2Index] = newKursi);
+    newKursi++;
+  });
+
   const csvRows = [["Nama Siswa", "Kursi"]];
   dataRows.forEach(r => csvRows.push([r[var1Index], r[var2Index]]));
   const csvString = csvRows.map(r => r.join(",")).join("\n");
