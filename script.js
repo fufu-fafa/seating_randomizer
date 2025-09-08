@@ -1,79 +1,97 @@
+document.getElementById("upload").addEventListener("change", handleFile, false);
 document.getElementById("debugToggle").addEventListener("change", function(e) {
   const debugSection = document.getElementById("debug-section");
   debugSection.style.display = e.target.checked ? "block" : "none";
 });
+let originalData = null;
 
-document.getElementById("upload").addEventListener("change", handleFile, false);
+function processRows(rows) {
+  if (rows.length === 0) return;
+
+  const headers = rows[0];
+  const var1Index = headers.indexOf("Nama Siswa");
+  const var2Index = headers.indexOf("Kursi");
+
+  if (var1Index === -1 || var2Index === -1) {
+    document.getElementById("user-input").value = "format xlsx salah";
+    return;
+  }
+
+  const dataRows = rows.slice(1).map(r => [...r]);
+  let maxKursi = Math.max(0, ...dataRows.map(r => parseInt(r[var2Index]) || 0));
+  let unassigned = dataRows.filter(r => (parseInt(r[var2Index]) || 0) === 0);
+
+  for (let i = unassigned.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [unassigned[i], unassigned[j]] = [unassigned[j], unassigned[i]];
+  }
+
+  let solo = null;
+  if (unassigned.length % 2 === 1) {
+    const soloIndex = Math.floor(Math.random() * unassigned.length);
+    solo = unassigned.splice(soloIndex, 1)[0];
+  }
+
+  while (unassigned.length > 0) {
+    maxKursi++;
+    const first = unassigned.pop();
+    first[var2Index] = maxKursi;
+    const second = unassigned.pop();
+    second[var2Index] = maxKursi;
+  }
+
+  if (solo) {
+    maxKursi++;
+    solo[var2Index] = maxKursi;
+  }
+
+  const csvRows = [["Nama Siswa", "Kursi"]];
+  dataRows.forEach(r => csvRows.push([r[var1Index], r[var2Index]]));
+  const csvString = csvRows.map(r => r.join(",")).join("\n");
+
+  document.getElementById("csvInput").style.display = "block";
+  document.getElementById("csvInput").value = csvString;
+  refresh();
+}
 
 function handleFile(event) {
   const file = event.target.files[0];
-  const reader = new FileReader();
+  if (!file) return;
 
+  const reader = new FileReader();
   reader.onload = function(e) {
     const data = new Uint8Array(e.target.result);
     const workbook = XLSX.read(data, { type: "array" });
-
     const firstSheet = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[firstSheet];
     const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
 
-    // Build table
+    originalData = rows;
+
     let table = "<table>";
     rows.forEach((row, i) => {
       table += "<tr>";
       row.forEach(cell => {
-        table += i === 0
-          ? `<th>${cell ?? ""}</th>`
-          : `<td>${cell ?? ""}</td>`;
+        table += i === 0 ? `<th>${cell ?? ""}</th>` : `<td>${cell ?? ""}</td>`;
       });
       table += "</tr>";
     });
     table += "</table>";
     document.getElementById("table-container").innerHTML = table;
 
-    if (rows.length > 0) {
-      const headers = rows[0];
-      const var1Index = headers.indexOf("Nama Siswa");
-      const var2Index = headers.indexOf("Kursi");
-
-      if (var1Index !== -1 && var2Index !== -1) {
-        const dataRows = rows.slice(1).map(r => [...r]);
-        let maxKursi = Math.max(0, ...dataRows.map(r => parseInt(r[var2Index]) || 0));
-        let unassigned = dataRows.filter(r => (parseInt(r[var2Index]) || 0) === 0);
-
-        // Shuffle unassigned
-        for (let i = unassigned.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [unassigned[i], unassigned[j]] = [unassigned[j], unassigned[i]];
-        }
-
-        // Assign in pairs
-        while (unassigned.length > 0) {
-          maxKursi++;
-          const first = unassigned.pop();
-          first[var2Index] = maxKursi;
-          if (unassigned.length > 0) {
-            const second = unassigned.pop();
-            second[var2Index] = maxKursi;
-          }
-        }
-
-        // Rebuild CSV
-        const csvRows = [["Nama Siswa", "Kursi"]];
-        dataRows.forEach(r => csvRows.push([r[var1Index], r[var2Index]]));
-        const csvString = csvRows.map(r => r.join(",")).join("\n");
-
-        document.getElementById("user-input").style.display = "none";
-        document.getElementById("csvInput").style.display = "block";
-        document.getElementById("csvInput").value = csvString;
-        rerandomize();
-      } else {
-        document.getElementById("user-input").value = "format xlsx salah";
-      }
-    }
+    processRows(rows);
   };
-
   reader.readAsArrayBuffer(file);
+}
+
+function rerandomize() {
+  if (!originalData) {
+    alert("Upload an XLSX file first!");
+    return;
+  }
+
+  const rowsCopy = originalData.map(r => [...r]);
+  processRows(rowsCopy);
 }
 
 function parseCSV(text) {
@@ -116,30 +134,4 @@ function refresh() {
 
   const row = document.getElementById("maxRow").value || 1;
   document.getElementById("cardGrid").style.gridTemplateColumns = `repeat(${row}, 1fr)`;
-}
-
-function rerandomize() {
-  const text = document.getElementById("csvInput").value;
-  const data = parseCSV(text);
-  const tables = groupByTable(data);
-  const tableIds = Object.keys(tables);
-
-  for (let i = tableIds.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [tableIds[i], tableIds[j]] = [tableIds[j], tableIds[i]];
-  }
-
-  const newCsvRows = [["Nama Siswa", "Kursi"]];
-  tableIds.forEach((oldTableId, newIdx) => {
-    const newKursi = newIdx + 1;
-    tables[oldTableId].forEach(person => {
-      newCsvRows.push([person, newKursi]);
-    });
-  });
-
-  // Build new CSV string
-  const csvString = newCsvRows.map(r => r.join(",")).join("\n");
-  document.getElementById("csvInput").value = csvString;
-
-  refresh();
 }

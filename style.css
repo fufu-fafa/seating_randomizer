@@ -22,7 +22,12 @@ textarea {
   margin-top: 0.5rem;
 }
 
-/* Top controls row */
+#csvInput {
+  width: 100%;
+  height: 10rem;
+  resize: vertical;
+}
+
 .top-controls {
   display: flex;
   align-items: center;
