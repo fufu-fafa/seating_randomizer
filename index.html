@@ -20,15 +20,22 @@
       <span class="slider"></span>Debug
     </label>
   </div>
-  <div id="input-box">
-    <label for="csvInput">CSV:</label><br>
-    <textarea id="csvInput">Nama, Kursi
-  p1-1,1
-  p1-2,1
-  p2-1,2
-  p2-2,2</textarea>
+  <div id="share-section" style="display:flex;gap:8px;align-items:center;">
+    <label for="shareUrl" style="font-weight:600;">Shareable link:</label>
+    <input id="shareUrl" type="text" readonly placeholder="Generate or load a seating and the link will appear here" style="flex:1;min-width:140px;" />
+    <button id="copyShareBtn" onclick="copyShareLink()">Copy</button>
+    <button id="openShareBtn" onclick="openShareLink()">Open</button>
   </div>
   <div id="debug-section" style="display:none;">
+    <div id="input-box">
+      <label for="csvInput">CSV:</label><br>
+      <textarea id="csvInput">Nama, Kursi
+        p1-1,1
+        p1-2,1
+        p2-1,2
+        p2-2,2
+      </textarea>
+    </div>
     <div id="table-container"></div>
   </div>
   <div class="controls">
@@ -40,5 +47,10 @@
   </div>
   <div class="grid" id="cardGrid"></div>
   <script src="script.js"></script>
+  <script>
+    const observer = new MutationObserver(() => {});
+    const shareEl = document.getElementById('shareUrl');
+    if (shareEl) observer.observe(shareEl, { attributes: true, childList: true, characterData: true });
+  </script>
 </body>
 </html>

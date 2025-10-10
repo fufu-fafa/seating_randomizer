@@ -1,3 +1,33 @@
+function copyShareLink() {
+  const input = document.getElementById('shareUrl');
+  if (!input || !input.value) {
+    alert('No shareable link available yet. Generate or upload a seating first.');
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value).then(() => {
+      alert('Share link copied to clipboard');
+    }).catch(() => {
+      input.select();
+      document.execCommand('copy');
+      alert('Share link copied to clipboard');
+    });
+  } else {
+    input.select();
+    document.execCommand('copy');
+    alert('Share link copied to clipboard');
+  }
+}
+
+function openShareLink() {
+  const input = document.getElementById('shareUrl');
+  if (!input || !input.value) {
+    alert('No shareable link available yet. Generate or upload a seating first.');
+    return;
+  }
+  window.open(input.value, '_blank');
+}
+
 function compressCSVForQuery(csv) {
   if (window.LZString && LZString.compressToEncodedURIComponent) {
     return LZString.compressToEncodedURIComponent(csv);
