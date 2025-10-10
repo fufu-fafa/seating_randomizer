@@ -72,6 +72,15 @@ function processRows(rows) {
   document.getElementById("csvInput").style.display = "block";
   document.getElementById("csvInput").value = csvString;
   refresh();
+
+  try {
+    const encoded = encodeURIComponent(csvString);
+    const baseUrl = window.location.origin + window.location.pathname;
+    const shareUrl = `${baseUrl}?csv=${encoded}`;
+    console.log("🔗 Shareable link:", shareUrl);
+  } catch (err) {
+    console.error("Error generating shareable link:", err);
+  }
 }
 
 function handleFile(event) {
@@ -116,9 +125,16 @@ function rerandomize() {
 
 function parseCSV(text) {
   const lines = text.trim().split("\n");
+  const headers = lines[0].split(",").map(h => h.trim());
+  const var1Index = headers.indexOf("Nama Siswa");
+  const var2Index = headers.indexOf("Kursi");
+
   return lines.slice(1).map(line => {
-    const [personName, tableIdx] = line.split(",");
-    return { personName: personName.trim(), tableIdx: tableIdx.trim() };
+    const cols = line.split(",");
+    return {
+      personName: cols[var1Index]?.trim() || "",
+      tableIdx: cols[var2Index]?.trim() || ""
+    };
   });
 }
 
@@ -155,3 +171,40 @@ function refresh() {
   const row = document.getElementById("maxRow").value || 1;
   document.getElementById("cardGrid").style.gridTemplateColumns = `repeat(${row}, 1fr)`;
 }
+
+function loadCSVFromQuery() {
+  const params = new URLSearchParams(window.location.search);
+  const csvParam = params.get("csv");
+  if (!csvParam) return;
+
+  try {
+    const decodedCSV = decodeURIComponent(csvParam);
+    const rows = decodedCSV
+      .trim()
+      .split("\n")
+      .map(line => line.split(",").map(cell => cell.trim()));
+
+    originalData = rows;
+
+    let table = "<table>";
+    rows.forEach((row, i) => {
+      table += "<tr>";
+      row.forEach(cell => {
+        table += i === 0 ? `<th>${cell ?? ""}</th>` : `<td>${cell ?? ""}</td>`;
+      });
+      table += "</tr>";
+    });
+    table += "</table>";
+    document.getElementById("table-container").innerHTML = table;
+
+    processRows(rows);
+  } catch (err) {
+    console.error("Invalid CSV in query:", err);
+    document.getElementById("user-input").value = "Invalid CSV format in query string";
+  }
+}
+
+/* Automatically load CSV if query param exists */
+window.addEventListener("DOMContentLoaded", () => {
+  loadCSVFromQuery();
+});
