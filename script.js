@@ -1,3 +1,22 @@
+function compressCSVForQuery(csv) {
+  if (window.LZString && LZString.compressToEncodedURIComponent) {
+    return LZString.compressToEncodedURIComponent(csv);
+  }
+  return encodeURIComponent(csv);
+}
+
+function decompressCSVFromQuery(param) {
+  if (window.LZString && LZString.decompressFromEncodedURIComponent) {
+    const maybe = LZString.decompressFromEncodedURIComponent(param);
+    if (maybe !== null) return maybe;
+  }
+  try {
+    return decodeURIComponent(param);
+  } catch (err) {
+    return null;
+  }
+}
+
 document.getElementById("upload").addEventListener("change", handleFile, false);
 document.getElementById("debugToggle").addEventListener("change", function(e) {
   const debugSection = document.getElementById("debug-section");
@@ -74,10 +93,13 @@ function processRows(rows) {
   refresh();
 
   try {
-    const encoded = encodeURIComponent(csvString);
+    const encoded = compressCSVForQuery(csvString);
     const baseUrl = window.location.origin + window.location.pathname;
     const shareUrl = `${baseUrl}?csv=${encoded}`;
-    console.log("🔗 Shareable link:", shareUrl);
+    console.log(shareUrl);
+
+    const shareInput = document.getElementById("shareUrl");
+    if (shareInput) shareInput.value = shareUrl;
   } catch (err) {
     console.error("Error generating shareable link:", err);
   }
@@ -178,7 +200,9 @@ function loadCSVFromQuery() {
   if (!csvParam) return;
 
   try {
-    const decodedCSV = decodeURIComponent(csvParam);
+    const decodedCSV = decompressCSVFromQuery(csvParam);
+    if (!decodedCSV) throw new Error("Unable to decode CSV from query parameter");
+
     const rows = decodedCSV
       .trim()
       .split("\n")
