@@ -152,7 +152,7 @@ function handleFile(event) {
       const csvString = rows.map(r => r.join(",")).join("\n");
       const encoded = compressCSVForQuery(csvString);
       const baseUrl = window.location.origin + window.location.pathname;
-      const shareUrl = `${baseUrl}?csv=${encoded}`;
+      const shareUrl = `${baseUrl}#csv=${encoded}`;
       console.log(shareUrl);
       const shareInput = document.getElementById("shareUrl");
       if (shareInput) shareInput.value = shareUrl;
@@ -224,14 +224,19 @@ function refresh() {
   document.getElementById("cardGrid").style.gridTemplateColumns = `repeat(${row}, 1fr)`;
 }
 
-function loadCSVFromQuery() {
-  const params = new URLSearchParams(window.location.search);
-  const csvParam = params.get("csv");
-  if (!csvParam) return;
+function loadCSVFromHash() {
+  const hash = window.location.hash;
+  if (!hash.startsWith("#csv=")) return;
 
+  const csvParam = hash.slice(5);
   try {
     const decodedCSV = decompressCSVFromQuery(csvParam);
-    if (!decodedCSV) throw new Error("Unable to decode CSV from query parameter");
+    if (!decodedCSV) throw new Error("Unable to decode CSV from hash");
+
+    const shareInput = document.getElementById("shareUrl");
+    if (shareInput) {
+      shareInput.value = window.location.href;
+    }
 
     const rows = decodedCSV
       .trim()
@@ -253,12 +258,11 @@ function loadCSVFromQuery() {
 
     processRows(rows);
   } catch (err) {
-    console.error("Invalid CSV in query:", err);
-    document.getElementById("user-input").value = "Invalid CSV format in query string";
+    console.error("Invalid CSV in hash:", err);
+    document.getElementById("user-input").value = "Invalid CSV format in hash";
   }
 }
 
-/* Automatically load CSV if query param exists */
 window.addEventListener("DOMContentLoaded", () => {
-  loadCSVFromQuery();
+  loadCSVFromHash();
 });
