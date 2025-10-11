@@ -121,18 +121,6 @@ function processRows(rows) {
   document.getElementById("csvInput").style.display = "block";
   document.getElementById("csvInput").value = csvString;
   refresh();
-
-  try {
-    const encoded = compressCSVForQuery(csvString);
-    const baseUrl = window.location.origin + window.location.pathname;
-    const shareUrl = `${baseUrl}?csv=${encoded}`;
-    console.log(shareUrl);
-
-    const shareInput = document.getElementById("shareUrl");
-    if (shareInput) shareInput.value = shareUrl;
-  } catch (err) {
-    console.error("Error generating shareable link:", err);
-  }
 }
 
 function handleFile(event) {
@@ -159,6 +147,18 @@ function handleFile(event) {
     });
     table += "</table>";
     document.getElementById("table-container").innerHTML = table;
+
+    try {
+      const csvString = rows.map(r => r.join(",")).join("\n");
+      const encoded = compressCSVForQuery(csvString);
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?csv=${encoded}`;
+      console.log(shareUrl);
+      const shareInput = document.getElementById("shareUrl");
+      if (shareInput) shareInput.value = shareUrl;
+    } catch (err) {
+      console.error("Error generating shareable link:", err);
+    }
 
     processRows(rows);
   };
